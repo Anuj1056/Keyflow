@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeyFlow — Minimal Typing Test & Lessons</title>
+  <style>
+    :root {
+      --bg: #323437;
+      --sub-bg: #2c2e31;
+      --text: #d1d0c5;
+      --sub: #646669;
+      --main: #e2b714;
+      --error: #ca4754;
+      --correct: #d1d0c5;
+      --ok: #7ec699;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem 1.5rem 2rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+
+    .logo span {
+      color: var(--main);
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--sub-bg);
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+
+    .user-pill label {
+      color: var(--sub);
+    }
+
+    .user-name-input {
+      width: 130px;
+      background: var(--bg);
+      border: 1px solid #424448;
+      color: var(--main);
+      font-family: inherit;
+      font-size: 0.82rem;
+      padding: 0.25rem 0.45rem;
+      border-radius: 5px;
+      outline: none;
+    }
+
+    .user-name-input:focus {
+      border-color: var(--main);
+    }
+
+    .config-bar {
+      background: var(--sub-bg);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--sub);
+      flex-wrap: wrap;
+    }
+
+    .config-group {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .config-btn {
+      background: none;
+      border: none;
+      color: var(--sub);
+      font-family: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+      padding: 0.22rem 0.42rem;
+      border-radius: 4px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .config-btn:hover {
+      color: var(--text);
+    }
+
+    .config-btn.active {
+      color: var(--main);
+      font-weight: 600;
+    }
+
+    .divider {
+      width: 1px;
+      height: 16px;
+      background: #424448;
+    }
+
+    .sub-panel {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      background: var(--sub-bg);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.3rem;
+      font-size: 0.84rem;
+      flex-wrap: wrap;
+    }
+
+    .sub-panel.active {
+      display: flex;
+    }
+
+    .lesson-tabs {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .lesson-chip {
+      background: var(--bg);
+      border: 1px solid #424448;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .lesson-chip.active {
+      border-color: var(--main);
+      color: var(--main);
+      font-weight: 600;
+    }
+
+    .custom-input {
+      width: 105px;
+      background: var(--bg);
+      border: 1px solid #424448;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 0.32rem 0.55rem;
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .custom-input:focus {
+      border-color: var(--main);
+    }
+
+    .btn-primary {
+      background: var(--main);
+      color: #1e1f21;
+      border: none;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.42rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-ghost {
+      background: var(--sub-bg);
+      color: var(--text);
+      border: 1px solid #424448;
+      font-family: inherit;
+      font-size: 0.82rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--main);
+      color: var(--main);
+    }
+
+    .lesson-guide {
+      width: 100%;
+      background: var(--sub-bg);
+      border-left: 3px solid var(--main);
+      padding: 0.65rem 0.95rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.84rem;
+      color: var(--text);
+      display: none;
+    }
+
+    .lesson-guide.active {
+      display: block;
+    }
+
+    .lesson-guide span {
+      color: var(--main);
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0.4rem 0 2.5rem;
+    }
+
+    .live-stats {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.9rem;
+      min-height: 2.1rem;
+      font-size: 1.35rem;
+      color: var(--main);
+      font-weight: 600;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .live-meta {
+      font-size: 0.9rem;
+      color: var(--sub);
+      font-weight: 500;
+    }
+
+    .live-stats .secondary-stat {
+      font-size: 1.05rem;
+      color: var(--main);
+    }
+
+    .words-box {
+      position: relative;
+      width: 100%;
+      font-size: 1.65rem;
+      line-height: 2.5rem;
+      letter-spacing: 0.03em;
+      color: var(--sub);
+      user-select: none;
+      cursor: text;
+      max-height: 7.5rem;
+      overflow: hidden;
+      transition: filter 0.15s ease;
+    }
+
+    .words-box.blurred {
+      filter: blur(4px);
+    }
+
+    .word {
+      display: inline-block;
+      margin-right: 0.75rem;
+      position: relative;
+    }
+
+    .char {
+      position: relative;
+      display: inline-block;
+    }
+
+    .char.correct {
+      color: var(--correct);
+    }
+
+    .char.incorrect {
+      color: var(--error);
+    }
+
+    .char.extra {
+      color: var(--error);
+      opacity: 0.75;
+    }
+
+    .char.current::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 12%;
+      width: 2px;
+      height: 76%;
+      background-color: var(--main);
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    #hidden-input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .focus-notice {
+      margin-top: 0.9rem;
+      font-size: 0.84rem;
+      color: var(--sub);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .focus-notice.visible {
+      opacity: 1;
+    }
+
+    .controls {
+      margin-top: 2rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .restart-btn {
+      background: none;
+      border: none;
+      color: var(--sub);
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .restart-btn:hover {
+      color: var(--text);
+      background: var(--sub-bg);
+    }
+
+    .results-box {
+      display: none;
+      width: 100%;
+      background: var(--sub-bg);
+      padding: 1.8rem;
+      border-radius: 12px;
+      margin-top: 1rem;
+    }
+
+    .results-box.active {
+      display: block;
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .results-user {
+      font-size: 0.9rem;
+      color: var(--main);
+      font-weight: 600;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--sub);
+      margin-bottom: 0.3rem;
+    }
+
+    .stat-value {
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: var(--main);
+    }
+
+    .stat-value.small {
+      font-size: 1.35rem;
+      color: var(--text);
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    /* Saved Results Drawer / Section */
+    .saved-results-panel {
+      display: none;
+      width: 100%;
+      background: var(--sub-bg);
+      padding: 1.4rem;
+      border-radius: 12px;
+      margin-top: 1.2rem;
+    }
+
+    .saved-results-panel.active {
+      display: block;
+    }
+
+    .saved-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .saved-title {
+      font-size: 1rem;
+      color: var(--main);
+      font-weight: 600;
+    }
+
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .saved-item {
+      background: var(--bg);
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 0.82rem;
+      flex-wrap: wrap;
+    }
+
+    .saved-item strong {
+      color: var(--main);
+    }
+
+    .empty-state {
+      color: var(--sub);
+      font-size: 0.84rem;
+      padding: 0.5rem 0;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--sub);
+      font-size: 0.8rem;
+      line-height: 1.6;
+      margin-top: 1rem;
+    }
+
+    kbd {
+      background: var(--sub-bg);
+      color: var(--text);
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+    }
+  
+/* KeyFlow 2.0 visual refresh */
+:root{--bg:#10131b;--sub-bg:#191f2b;--text:#e8edf7;--sub:#8994a8;--main:#8b9cff;--error:#ff647c;--correct:#e8edf7;--ok:#54d6ad;--panel-border:rgba(255,255,255,.09)}
+body{background:radial-gradient(ellipse at 15% 0%,#202a48 0%,transparent 38%),var(--bg);padding:24px 16px}
+.container{max-width:1100px}
+header,.user-pill,.config-bar,.sub-panel,.results-box,.saved-results-panel{background:rgba(25,31,43,.9);border:1px solid var(--panel-border);border-radius:15px}
+header{padding:16px;backdrop-filter:blur(14px)}
+.logo{font-size:1.65rem;letter-spacing:-1px}
+.config-bar{gap:.45rem;padding:.55rem}
+.config-btn{padding:.4rem .6rem;border-radius:8px}
+.config-btn.active,.lesson-chip.active{background:rgba(139,156,255,.14);color:var(--main);border-color:rgba(139,156,255,.5)}
+.lesson-chip{border-radius:9px;padding:.55rem .75rem}
+.btn-primary{background:var(--main);color:#111522;border-radius:9px;padding:.62rem 1rem}
+.btn-ghost,.restart-btn{border-radius:9px}
+main{justify-content:flex-start;padding:2.6rem 0 2rem}
+.live-stats{font-size:1.1rem;color:var(--main)}
+.words-box{font-size:clamp(1.3rem,3vw,2rem);line-height:2.8rem;padding:18px 20px;max-height:9rem;border:1px solid var(--panel-border);border-radius:17px;background:rgba(25,31,43,.75)}
+.word{margin-right:.85rem}
+.restart-btn{border:1px solid var(--panel-border);background:rgba(25,31,43,.75)}
+.stat-value{color:var(--main)}
+.extra-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 20px}
+.extra-toolbar .left,.extra-toolbar .right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.tool-select,.tool-toggle{background:var(--sub-bg);color:var(--text);border:1px solid var(--panel-border);border-radius:9px;padding:9px 11px;font:inherit;font-size:.8rem}
+.tool-toggle{cursor:pointer}
+.progress-wrap{height:5px;width:100%;background:rgba(255,255,255,.09);border-radius:99px;overflow:hidden;margin:-.25rem 0 1.2rem}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--main),var(--ok));transition:width .2s}
+.mini-dashboard{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:1.3rem}
+.mini-card{padding:13px 15px;background:rgba(25,31,43,.75);border:1px solid var(--panel-border);border-radius:13px}
+.mini-card small{display:block;color:var(--sub);font-size:.7rem;margin-bottom:6px}
+.mini-card strong{font-size:1.1rem}
+body.light-mode{--bg:#f3f5fb;--sub-bg:#fff;--text:#20283a;--sub:#778198;--correct:#20283a;--panel-border:rgba(30,45,75,.13);background:radial-gradient(ellipse at 15% 0%,#e2e8ff 0%,transparent 42%),var(--bg)}
+body.light-mode header,body.light-mode .words-box,body.light-mode .mini-card{background:rgba(255,255,255,.9)}
+body.light-mode .tool-select,body.light-mode .tool-toggle{background:#fff;color:var(--text)}
+@media(max-width:700px){body{padding:12px}header{align-items:flex-start}.config-bar{width:100%;justify-content:space-between}main{padding-top:1.8rem}.words-box{padding:13px;line-height:2.35rem}.mini-dashboard{gap:6px}.mini-card{padding:9px}.mini-card strong{font-size:.9rem}}
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo" id="logo-home"><span>&#9000;</span> keyflow</div>
+
+      <div class="user-pill">
+        <label for="temp-user-input">User:</label>
+        <input
+          type="text"
+          id="temp-user-input"
+          class="user-name-input"
+          placeholder="Guest"
+          maxlength="24"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="config-bar">
+        <div class="config-group" id="mode-group">
+          <button class="config-btn active" data-mode="time">time</button>
+          <button class="config-btn" data-mode="words">words</button>
+          <button class="config-btn" data-mode="lessons">lessons</button>
+        </div>
+        <div class="divider"></div>
+        <div class="config-group" id="count-group">
+          <button class="config-btn" data-count="15">15</button>
+          <button class="config-btn active" data-count="30">30</button>
+          <button class="config-btn" data-count="60">60</button>
+          <button class="config-btn" id="custom-btn">custom</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Custom Time / Words Panel -->
+    <div class="sub-panel" id="custom-panel">
+      <label for="custom-value-input" id="custom-label">Custom seconds (5–3600):</label>
+      <input type="number" id="custom-value-input" class="custom-input" min="5" max="3600" value="45" />
+      <button class="btn-primary" id="apply-custom-btn">Set</button>
+    </div>
+
+    <!-- Typing Lessons Selector Panel -->
+    <div class="sub-panel" id="lessons-panel">
+      <div class="lesson-tabs" id="lesson-tabs">
+        <button class="lesson-chip active" data-lesson="home">1. Home Row (asdf jkl;)</button>
+        <button class="lesson-chip" data-lesson="top">2. Top Row (qwer uiop)</button>
+        <button class="lesson-chip" data-lesson="bottom">3. Bottom Row (zxcv nm,.)</button>
+        <button class="lesson-chip" data-lesson="simple">4. Simple 2–3 Letter Words</button>
+        <button class="lesson-chip" data-lesson="everyday">5. Everyday Easy Words</button>
+      </div>
+    </div>
+
+    <div class="extra-toolbar">
+      <div class="left">
+        <label class="live-meta" for="difficulty-select">Difficulty</label>
+        <select class="tool-select" id="difficulty-select">
+          <option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option>
+        </select>
+        <button class="tool-toggle" id="sound-toggle" aria-pressed="false">🔇 Sound off</button>
+      </div>
+      <div class="right">
+        <button class="tool-toggle" id="theme-toggle">☀️ Light mode</button>
+        <span class="live-meta" id="best-score-label">Personal best: —</span>
+      </div>
+    </div>
+    <div class="lesson-guide" id="lesson-guide"></div>
+
+    <main>
+      <div class="live-stats" id="live-stats">
+        <div>
+          <span id="timer-display">30s</span>
+          <span class="live-meta" id="active-user-label">• typing as Guest</span>
+        </div>
+        <span class="secondary-stat" id="live-wpm">0 WPM</span>
+      </div>
+
+      <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="words-box" id="words-box"></div>
+      <div class="mini-dashboard">
+        <div class="mini-card"><small>BEST WPM</small><strong id="dash-best">—</strong></div>
+        <div class="mini-card"><small>TESTS COMPLETED</small><strong id="dash-tests">0</strong></div>
+        <div class="mini-card"><small>AVERAGE ACCURACY</small><strong id="dash-accuracy">—</strong></div>
+      </div>
+      <input type="text" id="hidden-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+
+      <div class="focus-notice" id="focus-notice">Click typing area or press any key to focus</div>
+
+      <!-- Current Test Result Card -->
+      <div class="results-box" id="results-box">
+        <div class="results-header">
+          <div class="results-user" id="res-user">User: Guest</div>
+          <div class="live-meta" id="res-time"></div>
+        </div>
+        <div class="results-grid">
+          <div>
+            <div class="stat-label">wpm</div>
+            <div class="stat-value" id="res-wpm">0</div>
+          </div>
+          <div>
+            <div class="stat-label">accuracy</div>
+            <div class="stat-value" id="res-acc">100%</div>
+          </div>
+          <div>
+            <div class="stat-label">correct / incorrect</div>
+            <div class="stat-value small" id="res-chars">0 / 0</div>
+          </div>
+          <div>
+            <div class="stat-label">mode</div>
+            <div class="stat-value small" id="res-mode">time 30</div>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button class="btn-primary" id="next-test-btn">Next Test</button>
+          <button class="btn-ghost" id="res-view-btn">View All Results</button>
+          <button class="btn-ghost" id="res-download-txt-btn">Download .TXT</button>
+          <button class="btn-ghost" id="res-download-json-btn">Download .JSON</button>
+        </div>
+      </div>
+
+      <!-- Saved Session Results Drawer -->
+      <div class="saved-results-panel" id="saved-results-panel">
+        <div class="saved-header">
+          <div class="saved-title" id="saved-panel-title">Session Results</div>
+          <div class="result-actions">
+            <button class="btn-ghost" id="download-all-btn">Download All (.TXT)</button>
+            <button class="btn-ghost" id="clear-results-btn">Clear Session Results</button>
+            <button class="btn-ghost" id="close-saved-btn">Close</button>
+          </div>
+        </div>
+        <div class="saved-list" id="saved-list"></div>
+      </div>
+
+      <div class="controls">
+        <button class="restart-btn" id="restart-btn">&#8635; Next / Restart Test</button>
+        <button class="restart-btn" id="top-view-results-btn">&#128202; View Results</button>
+        <button class="restart-btn" id="top-download-results-btn">&#11015; Download Results</button>
+      </div>
+    </main>
+
+    <footer>
+      <p><kbd>Tab</kbd> — next test &nbsp;|&nbsp; Temporary session name resets on page reload</p>
+    </footer>
+  </div>
+
+  <script>
+    const WORD_POOL = [
+      "the", "be", "to", "of", "and", "a", "in", "that", "have", "it",
+      "for", "not", "on", "with", "he", "as", "you", "do", "at", "this",
+      "but", "his", "by", "from", "they", "we", "say", "her", "she", "or",
+      "an", "will", "my", "one", "all", "would", "there", "their", "what",
+      "so", "up", "out", "if", "about", "who", "get", "which", "go", "me",
+      "when", "make", "can", "like", "time", "no", "just", "him", "know",
+      "take", "people", "into", "year", "your", "good", "some", "could",
+      "them", "see", "other", "than", "then", "now", "look", "only", "come",
+      "its", "over", "think", "also", "back", "after", "use", "two", "how",
+      "our", "work", "first", "well", "way", "even", "new", "want", "because",
+      "any", "these", "give", "day", "most", "us", "code", "build", "fast",
+      "light", "keyboard", "focus", "simple", "clean", "speed", "accuracy"
+    ];
+
+    const LESSONS = {
+      home: {
+        title: "Home Row Basics",
+        tip: "Fingers ko <span>A S D F</span> (left) aur <span>J K L ;</span> (right) par rakhein. Har word ke baad thumb se Space dabayein.",
+        pool: [
+          "asad", "dask", "flask", "fall", "hall", "lad", "sad", "ask",
+          "alas", "add", "all", "jak", "kal", "salsa", "fads", "lads",
+          "dad", "fad", "salad", "ash", "lash", "dash", "half", "sash"
+        ]
+      },
+      top: {
+        title: "Top Row Practice",
+        tip: "Upar ki line <span>Q W E R T</span> aur <span>Y U I O P</span> par jaayein aur wapas home row par aayein.",
+        pool: [
+          "tree", "true", "type", "port", "pour", "quiet", "quite", "route",
+          "rite", "tier", "tire", "rope", "poet", "pert", "tour", "quip",
+          "write", "query", "top", "pot", "pet", "wet", "yet", "tip"
+        ]
+      },
+      bottom: {
+        title: "Bottom Row Practice",
+        tip: "Neeche ki line <span>Z X C V</span> aur <span>B N M</span> par smooth control banayein.",
+        pool: [
+          "van", "can", "man", "ban", "nab", "cab", "max", "mix",
+          "zinc", "zone", "cave", "save", "move", "nave", "exam", "box",
+          "fox", "wax", "van", "bun", "fun", "run", "sun", "man"
+        ]
+      },
+      simple: {
+        title: "Simple 2–3 Letter Words",
+        tip: "Chhote aur simple words se speed aur accuracy dono bina tension ke banayein.",
+        pool: [
+          "cat", "bat", "dog", "sun", "run", "cup", "pen", "map",
+          "car", "bus", "box", "hat", "rat", "net", "top", "bed",
+          "red", "big", "sit", "hop", "win", "jam", "key", "tap"
+        ]
+      },
+      everyday: {
+        title: "Everyday Easy Words",
+        tip: "Rozmarra ke aasan words se natural typing flow practice karein.",
+        pool: [
+          "book", "tree", "milk", "fish", "bird", "hand", "foot", "door",
+          "rain", "wind", "star", "moon", "home", "desk", "lamp", "note",
+          "time", "work", "play", "read", "walk", "talk", "open", "stop"
+        ]
+      }
+    };
+
+    let mode = "time"; // "time" | "words" | "lessons"
+    let count = 30;
+    let isCustom = false;
+    let currentLesson = "home";
+
+    let words = [];
+    let currentWordIndex = 0;
+    let currentCharIndex = 0;
+    let isRunning = false;
+    let isFinished = false;
+    let startTime = null;
+    let timerInterval = null;
+    let timeLeft = 30;
+
+    let completedCorrectChars = 0;
+    let completedIncorrectChars = 0;
+    let completedTotalChars = 0;
+
+    let currentWordCorrect = 0;
+    let currentWordIncorrect = 0;
+    let currentWordTotal = 0;
+
+    // Temporary in-memory results for current page session only
+    let sessionResults = (() => {
+      try { return JSON.parse(localStorage.getItem("keyflow-results") || "[]"); }
+      catch { return []; }
+    })();
+    let soundEnabled = false;
+    let latestResult = null;
+
+    const tempUserInput = document.getElementById("temp-user-input");
+    const activeUserLabel = document.getElementById("active-user-label");
+    const wordsBox = document.getElementById("words-box");
+    const hiddenInput = document.getElementById("hidden-input");
+    const timerDisplay = document.getElementById("timer-display");
+    const liveWpmDisplay = document.getElementById("live-wpm");
+    const focusNotice = document.getElementById("focus-notice");
+    const resultsBox = document.getElementById("results-box");
+    const savedResultsPanel = document.getElementById("saved-results-panel");
+    const savedList = document.getElementById("saved-list");
+    const lessonGuide = document.getElementById("lesson-guide");
+    const lessonsPanel = document.getElementById("lessons-panel");
+    const customPanel = document.getElementById("custom-panel");
+    const customLabel = document.getElementById("custom-label");
+    const customValueInput = document.getElementById("custom-value-input");
+    const applyCustomBtn = document.getElementById("apply-custom-btn");
+    const customBtn = document.getElementById("custom-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const nextTestBtn = document.getElementById("next-test-btn");
+
+    function getTempUserName() {
+      const val = tempUserInput.value.trim();
+      return val || "Guest";
+    }
+
+    function syncUserLabels() {
+      const name = getTempUserName();
+      activeUserLabel.textContent = `• typing as ${name}`;
+      if (latestResult) {
+        document.getElementById("res-user").textContent = `User: ${latestResult.user}`;
+      }
+    }
+
+    function pickFromPool(pool, num) {
+      const list = [];
+      for (let i = 0; i < num; i++) {
+        const randIndex = Math.floor(Math.random() * pool.length);
+        list.push(pool[randIndex]);
+      }
+      return list;
+    }
+
+    const EXTRA_WORDS = {
+      easy:["cat","sun","book","home","tree","milk","good","fast","play","work","blue","kind","open","time","walk"],
+      hard:["synchronize","juxtapose","rhythm","awkward","mnemonic","substantial","configuration","development","cryptography","architecture","entrepreneur"]
+    };
+    function generateWords(num) {
+      if (mode === "lessons") {
+        return pickFromPool(LESSONS[currentLesson].pool, num);
+      }
+      const level = document.getElementById("difficulty-select")?.value || "normal";
+      return pickFromPool(level === "normal" ? WORD_POOL : EXTRA_WORDS[level], num);
+    }
+
+    function appendWordsToDOM(newWords, startIdx) {
+      newWords.forEach((word, offset) => {
+        const wIdx = startIdx + offset;
+        const wordEl = document.createElement("div");
+        wordEl.className = "word";
+        wordEl.dataset.index = wIdx;
+
+        word.split("").forEach((char, cIdx) => {
+          const charEl = document.createElement("span");
+          charEl.className = "char";
+          charEl.textContent = char;
+          if (wIdx === 0 && cIdx === 0) {
+            charEl.classList.add("current");
+          }
+          wordEl.appendChild(charEl);
+        });
+
+        wordsBox.appendChild(wordEl);
+      });
+    }
+
+    function renderWords() {
+      wordsBox.innerHTML = "";
+      appendWordsToDOM(words, 0);
+    }
+
+    function syncCustomUI() {
+      if (mode === "time") {
+        customLabel.textContent = "Custom seconds (5–3600):";
+        customValueInput.min = 5;
+        customValueInput.max = 3600;
+        if (Number(customValueInput.value) < 5) customValueInput.value = 45;
+      } else {
+        customLabel.textContent = "Custom words (1–500):";
+        customValueInput.min = 1;
+        customValueInput.max = 500;
+        if (Number(customValueInput.value) > 500) customValueInput.value = 40;
+      }
+    }
+
+    function updateLessonGuide() {
+      if (mode === "lessons") {
+        const l = LESSONS[currentLesson];
+        lessonGuide.innerHTML = `<strong>${l.title}:</strong> ${l.tip}`;
+        lessonGuide.classList.add("active");
+      } else {
+        lessonGuide.classList.remove("active");
+      }
+    }
+
+    function updateDashboard() {
+      const best = sessionResults.reduce((m,r)=>Math.max(m,Number(r.wpm)||0),0);
+      const avg = sessionResults.length ? Math.round(sessionResults.reduce((a,r)=>a+(parseInt(r.accuracy,10)||0),0)/sessionResults.length) : null;
+      document.getElementById("dash-best").textContent = best ? best+" WPM" : "—";
+      document.getElementById("dash-tests").textContent = sessionResults.length;
+      document.getElementById("dash-accuracy").textContent = avg===null ? "—" : avg+"%";
+      document.getElementById("best-score-label").textContent = "Personal best: "+(best ? best+" WPM" : "—");
+    }
+    function updateProgress() {
+      let pct = mode==="words" ? currentWordIndex/count*100 : mode==="time" ? (count-timeLeft)/count*100 : currentWordIndex/Math.max(1,words.length)*100;
+      document.getElementById("progress-fill").style.width = Math.max(0,Math.min(100,pct))+"%";
+    }
+    function playKeySound() {
+      if(!soundEnabled) return;
+      try {
+        const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();
+        osc.frequency.value=520;gain.gain.value=.02;osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.025);osc.onended=()=>ctx.close();
+      } catch(e) {}
+    }
+    function resetTest() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      isFinished = false;
+      startTime = null;
+      currentWordIndex = 0;
+      currentCharIndex = 0;
+
+      completedCorrectChars = 0;
+      completedIncorrectChars = 0;
+      completedTotalChars = 0;
+      currentWordCorrect = 0;
+      currentWordIncorrect = 0;
+      currentWordTotal = 0;
+
+      hiddenInput.value = "";
+      resultsBox.classList.remove("active");
+      wordsBox.style.display = "block";
+      document.getElementById("live-stats").style.display = "flex";
+      restartBtn.style.display = "inline-block";
+
+      updateLessonGuide();
+      syncUserLabels();
+
+      if (mode === "time") {
+        timeLeft = count;
+        timerDisplay.textContent = `${timeLeft}s`;
+        words = generateWords(Math.max(80, count * 3));
+      } else if (mode === "words") {
+        timerDisplay.textContent = `0/${count}`;
+        words = generateWords(count);
+      } else {
+        // lessons mode: simple guided practice set of 24 words (auto-refills if needed)
+        timerDisplay.textContent = `Lesson: ${LESSONS[currentLesson].title}`;
+        words = generateWords(24);
+      }
+
+      liveWpmDisplay.textContent = "0 WPM";\n      document.getElementById("progress-fill").style.width = "0%";
+      renderWords();
+      if (
+        !customPanel.classList.contains("active") &&
+        document.activeElement !== tempUserInput
+      ) {
+        hiddenInput.focus();
+      }
+      updateFocusUI();
+    }
+
+    function getTotalCorrect() {
+      return completedCorrectChars + currentWordCorrect;
+    }
+
+    function getTotalIncorrect() {
+      return completedIncorrectChars + currentWordIncorrect;
+    }
+
+    function getTotalTyped() {
+      return completedTotalChars + currentWordTotal;
+    }
+
+    function calculateWpm(correctCount, elapsedMinutes) {
+      if (elapsedMinutes <= 0) return 0;
+      return Math.max(0, Math.round((correctCount / 5) / elapsedMinutes));
+    }
+
+    function startTimer() {
+      isRunning = true;
+      startTime = Date.now();
+
+      timerInterval = setInterval(() => {
+        if (mode === "time") {
+          timeLeft--;
+          timerDisplay.textContent = `${Math.max(0, timeLeft)}s`;
+          updateLiveWpm();
+          if (timeLeft <= 0) {
+            finishTest();
+          }
+        } else {
+          updateLiveWpm();
+        }
+      }, 200);
+    }
+
+    function updateLiveWpm() {
+      if (!startTime) {
+        liveWpmDisplay.textContent = "0 WPM";\n      document.getElementById("progress-fill").style.width = "0%";
+        return;
+      }
+      const elapsedMinutes = Math.max((Date.now() - startTime) / 1000 / 60, 0.01);
+      const wpm = calculateWpm(getTotalCorrect(), elapsedMinutes);
+      liveWpmDisplay.textContent = `${wpm} WPM`;
+    }
+
+    function finishTest() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      isFinished = true;
+
+      const elapsedMinutes = startTime
+        ? Math.max((Date.now() - startTime) / 1000 / 60, 1 / 60)
+        : 1 / 60;
+
+      const totalCorrect = getTotalCorrect();
+      const totalIncorrect = getTotalIncorrect();
+      const totalTyped = getTotalTyped();
+
+      const finalWpm = calculateWpm(totalCorrect, elapsedMinutes);
+      const accuracy = totalTyped > 0
+        ? Math.max(0, Math.min(100, Math.round((totalCorrect / totalTyped) * 100)))
+        : 100;
+
+      const modeLabel =
+        mode === "lessons"
+          ? `lesson: ${LESSONS[currentLesson].title}`
+          : `${mode} ${count}${isCustom ? " (custom)" : ""}`;
+
+      const record = {
+        id: Date.now(),
+        user: getTempUserName(),
+        wpm: finalWpm,
+        accuracy: `${accuracy}%`,
+        correct: totalCorrect,
+        incorrect: totalIncorrect,
+        mode: modeLabel,
+        completedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      };
+
+      latestResult = record;
+      sessionResults.unshift(record);\n      sessionResults = sessionResults.slice(0,100);\n      localStorage.setItem("keyflow-results",JSON.stringify(sessionResults));
+
+      document.getElementById("res-user").textContent = `User: ${record.user}`;
+      document.getElementById("res-time").textContent = `Recorded at ${record.completedAt}`;
+      document.getElementById("res-wpm").textContent = record.wpm;
+      document.getElementById("res-acc").textContent = record.accuracy;
+      document.getElementById("res-chars").textContent = `${record.correct} / ${record.incorrect}`;
+      document.getElementById("res-mode").textContent = record.mode;
+
+      wordsBox.style.display = "none";
+      document.getElementById("live-stats").style.display = "none";
+      restartBtn.style.display = "none";
+      resultsBox.classList.add("active");
+      renderSavedResults();
+    }
+
+    function updateCaretAndScroll() {
+      document.querySelectorAll(".char.current").forEach((el) => el.classList.remove("current"));
+
+      const currentWordEl = wordsBox.querySelector(`.word[data-index="${currentWordIndex}"]`);
+      if (!currentWordEl) return;
+
+      const charEls = currentWordEl.querySelectorAll(".char");
+      if (currentCharIndex < charEls.length) {
+        charEls[currentCharIndex].classList.add("current");
+      } else if (charEls.length > 0) {
+        charEls[charEls.length - 1].classList.add("current");
+      }
+
+      const wordTop = currentWordEl.offsetTop;
+      const targetScroll = Math.max(0, wordTop - 40);
+      wordsBox.scrollTo({ top: targetScroll, behavior: "smooth" });
+    }
+
+    function evaluateWordVisual(wordIdx, typedVal) {
+      const targetWord = words[wordIdx];
+      const wordEl = wordsBox.querySelector(`.word[data-index="${wordIdx}"]`);
+      if (!targetWord || !wordEl) {
+        return { correct: 0, incorrect: 0, total: 0 };
+      }
+
+      const charEls = wordEl.querySelectorAll(".char");
+      const typedChars = typedVal.split("");
+
+      wordEl.querySelectorAll(".char.extra").forEach((el) => el.remove());
+
+      let correct = 0;
+      let incorrect = 0;
+
+      charEls.forEach((span, idx) => {
+        span.classList.remove("correct", "incorrect");
+        if (idx < typedChars.length) {
+          if (typedChars[idx] === targetWord[idx]) {
+            span.classList.add("correct");
+            correct++;
+          } else {
+            span.classList.add("incorrect");
+            incorrect++;
+          }
+        }
+      });
+
+      if (typedChars.length > targetWord.length) {
+        for (let i = targetWord.length; i < typedChars.length; i++) {
+          const extraSpan = document.createElement("span");
+          extraSpan.className = "char extra";
+          extraSpan.textContent = typedChars[i];
+          wordEl.appendChild(extraSpan);
+          incorrect++;
+        }
+      }
+
+      return {
+        correct,
+        incorrect,
+        total: typedChars.length
+      };
+    }
+
+    function handleInput() {
+      if (isFinished) return;
+      if (!isRunning) startTimer();
+
+      const val = hiddenInput.value;\n      playKeySound();
+      const currentWord = words[currentWordIndex];
+      if (!currentWord) return;
+
+      if (val.endsWith(" ")) {
+        const typedWord = val.trim();
+        if (typedWord.length > 0) {
+          const stats = evaluateWordVisual(currentWordIndex, typedWord);
+
+          completedCorrectChars += stats.correct;
+          completedIncorrectChars += stats.incorrect;
+          completedTotalChars += stats.total + 1;
+
+          currentWordCorrect = 0;
+          currentWordIncorrect = 0;
+          currentWordTotal = 0;
+
+          currentWordIndex++;
+          currentCharIndex = 0;
+          hiddenInput.value = "";
+
+          if (mode === "words") {
+            timerDisplay.textContent = `${Math.min(currentWordIndex, count)}/${count}`;
+            if (currentWordIndex >= count) {
+              updateLiveWpm();
+              finishTest();
+              return;
+            }
+          } else if (currentWordIndex > words.length - 15) {
+            const prevLen = words.length;
+            const extraWords = generateWords(24);
+            words.push(...extraWords);
+            appendWordsToDOM(extraWords, prevLen);
+          }
+
+          updateLiveWpm();
+          updateCaretAndScroll();
+        } else {
+          hiddenInput.value = "";
+        }
+        return;
+      }
+
+      const stats = evaluateWordVisual(currentWordIndex, val);
+      currentWordCorrect = stats.correct;
+      currentWordIncorrect = stats.incorrect;
+      currentWordTotal = stats.total;
+      currentCharIndex = val.length;
+
+      updateLiveWpm();
+      updateCaretAndScroll();
+    }
+
+    function updateFocusUI() {
+      const focused = document.activeElement === hiddenInput;
+      focusNotice.classList.toggle("visible", !focused && !isFinished);
+      wordsBox.classList.toggle("blurred", !focused && !isFinished);
+    }
+
+    // View & Download Helpers
+    function renderSavedResults() {
+      const activeUser = getTempUserName();
+      document.getElementById("saved-panel-title").textContent = `Session Results (Current User: ${activeUser})`;
+
+      if (sessionResults.length === 0) {
+        savedList.innerHTML = `<div class="empty-state">Abhi is session mein koi test complete nahi hua hai.</div>`;
+        return;
+      }
+
+      savedList.innerHTML = sessionResults
+        .map(
+          (r) => `
+          <div class="saved-item">
+            <div>
+              <strong>${r.user}</strong> • ${r.mode}
+            </div>
+            <div>
+              <strong>${r.wpm} WPM</strong> | Acc: <strong>${r.accuracy}</strong> | Chars: ${r.correct}/${r.incorrect} | <span style="color:var(--sub)">${r.completedAt}</span>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function openSavedResults() {
+      renderSavedResults();
+      savedResultsPanel.classList.add("active");
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function formatResultText(r) {
+      return [
+        `User       : ${r.user}`,
+        `WPM        : ${r.wpm}`,
+        `Accuracy   : ${r.accuracy}`,
+        `Characters : ${r.correct} correct / ${r.incorrect} incorrect`,
+        `Mode       : ${r.mode}`,
+        `Time       : ${r.completedAt}`
+      ].join("\n");
+    }
+
+    function downloadLatestTxt() {
+      const target = latestResult || {
+        user: getTempUserName(),
+        wpm: 0,
+        accuracy: "100%",
+        correct: 0,
+        incorrect: 0,
+        mode: `${mode} ${count}`,
+        completedAt: new Date().toLocaleTimeString()
+      };
+      triggerDownload(
+        `typing-result-${target.user.toLowerCase().replace(/\s+/g, "-")}.txt`,
+        formatResultText(target),
+        "text/plain;charset=utf-8"
+      );
+    }
+
+    function downloadLatestJson() {
+      const target = latestResult || {
+        user: getTempUserName(),
+        wpm: 0,
+        accuracy: "100%",
+        correct: 0,
+        incorrect: 0,
+        mode: `${mode} ${count}`,
+        completedAt: new Date().toLocaleTimeString()
+      };
+      triggerDownload(
+        `typing-result-${target.user.toLowerCase().replace(/\s+/g, "-")}.json`,
+        JSON.stringify(target, null, 2),
+        "application/json;charset=utf-8"
+      );
+    }
+
+    function downloadAllSessionTxt() {
+      if (sessionResults.length === 0) {
+        downloadLatestTxt();
+        return;
+      }
+      const body = sessionResults
+        .map((r, idx) => `--- Test #${sessionResults.length - idx} ---\n${formatResultText(r)}`)
+        .join("\n\n");
+      triggerDownload("all-session-typing-results.txt", body, "text/plain;charset=utf-8");
+    }
+
+    // Event Listeners
+    tempUserInput.value = localStorage.getItem("keyflow-user") || "";
+    tempUserInput.addEventListener("input", () => {
+      localStorage.setItem("keyflow-user",tempUserInput.value.trim());
+      syncUserLabels();
+    });
+
+    hiddenInput.addEventListener("input", handleInput);
+    hiddenInput.addEventListener("focus", updateFocusUI);
+    hiddenInput.addEventListener("blur", updateFocusUI);
+
+    wordsBox.addEventListener("click", () => {
+      customPanel.classList.remove("active");
+      hiddenInput.focus();
+      updateFocusUI();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        resetTest();
+        return;
+      }
+      if (
+        !isFinished &&
+        document.activeElement !== hiddenInput &&
+        document.activeElement !== customValueInput &&
+        document.activeElement !== tempUserInput &&
+        e.key.length === 1 &&
+        !e.ctrlKey &&
+        !e.metaKey
+      ) {
+        hiddenInput.focus();
+      }
+    });
+
+    document.querySelectorAll("#mode-group .config-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mode-group .config-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+
+        if (mode === "lessons") {
+          lessonsPanel.classList.add("active");
+          customPanel.classList.remove("active");
+        } else {
+          lessonsPanel.classList.remove("active");
+          syncCustomUI();
+        }
+        resetTest();
+      });
+    });
+
+    document.querySelectorAll("#lesson-tabs .lesson-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#lesson-tabs .lesson-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentLesson = chip.dataset.lesson;
+        resetTest();
+      });
+    });
+
+    document.querySelectorAll("#count-group .config-btn[data-count]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (mode === "lessons") {
+          mode = "time";
+          document.querySelectorAll("#mode-group .config-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.mode === "time");
+          });
+          lessonsPanel.classList.remove("active");
+        }
+        document.querySelectorAll("#count-group .config-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        customPanel.classList.remove("active");
+        isCustom = false;
+        count = Number(btn.dataset.count);
+        resetTest();
+      });
+    });
+
+    customBtn.addEventListener("click", () => {
+      if (mode === "lessons") {
+        mode = "time";
+        document.querySelectorAll("#mode-group .config-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mode === "time");
+        });
+        lessonsPanel.classList.remove("active");
+      }
+      syncCustomUI();
+      customPanel.classList.toggle("active");
+      if (customPanel.classList.contains("active")) {
+        customValueInput.focus();
+        customValueInput.select();
+      } else {
+        hiddenInput.focus();
+      }
+    });
+
+    function applyCustomValue() {
+      const raw = Number(customValueInput.value);
+      const minVal = mode === "time" ? 5 : 1;
+      const maxVal = mode === "time" ? 3600 : 500;
+
+      if (!Number.isFinite(raw) || raw < minVal || raw > maxVal) {
+        customValueInput.value = mode === "time" ? 45 : 40;
+        return;
+      }
+
+      document.querySelectorAll("#count-group .config-btn").forEach((b) => b.classList.remove("active"));
+      customBtn.classList.add("active");
+      isCustom = true;
+      count = Math.floor(raw);
+      customPanel.classList.remove("active");
+      resetTest();
+    }
+
+    applyCustomBtn.addEventListener("click", applyCustomValue);
+    customValueInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyCustomValue();
+      }
+    });
+
+    restartBtn.addEventListener("click", resetTest);
+    nextTestBtn.addEventListener("click", resetTest);
+
+    document.getElementById("res-view-btn").addEventListener("click", openSavedResults);
+    document.getElementById("top-view-results-btn").addEventListener("click", openSavedResults);
+    document.getElementById("close-saved-btn").addEventListener("click", () => {
+      savedResultsPanel.classList.remove("active");
+    });
+
+    document.getElementById("clear-results-btn").addEventListener("click", () => {
+      sessionResults = [];
+      renderSavedResults();
+    });
+
+    document.getElementById("res-download-txt-btn").addEventListener("click", downloadLatestTxt);
+    document.getElementById("res-download-json-btn").addEventListener("click", downloadLatestJson);
+    document.getElementById("download-all-btn").addEventListener("click", downloadAllSessionTxt);
+    document.getElementById("top-download-results-btn").addEventListener("click", downloadAllSessionTxt);
+
+    resetTest();
+    renderSavedResults();
+  </script>
+</body>
+</html>
